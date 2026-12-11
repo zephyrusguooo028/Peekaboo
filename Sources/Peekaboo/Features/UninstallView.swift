@@ -53,9 +53,9 @@ struct UninstallView: View {
     }
 
     private var subtitle: String {
-        if m.apps.isEmpty { return L("卸载应用并清理它留在资源库里的文件。也可以把应用拖到这里。", "Uninstall apps and the files they leave in your Library. You can also drop an app here.") }
+        if m.apps.isEmpty { return L("连同残留文件一起卸载", "Remove apps and their leftovers") }
         let total = m.apps.reduce(Int64(0)) { $0 + ($1.size ?? 0) }
-        return L("\(m.apps.count) 个应用，共 \(Fmt.bytes(total)) · 不含 Apple 自带应用 · 可以把应用拖到这里", "\(m.apps.count) apps, \(Fmt.bytes(total)) in total · Apple's apps aren't listed · You can drop an app here")
+        return L("\(m.apps.count) 个应用，共 \(Fmt.bytes(total))", "\(m.apps.count) apps, \(Fmt.bytes(total)) total")
     }
 
     private func filtered() -> [InstalledApp] {
@@ -75,7 +75,7 @@ struct UninstallView: View {
         return ScrollView {
             LazyVStack(spacing: 4) {
                 if list.isEmpty && !m.loading {
-                    EmptyHint(symbol: "app.dashed", title: L("没有应用", "No apps"), detail: query.isEmpty ? L("应用程序文件夹里没有可以卸载的第三方应用。", "No third-party apps in your Applications folders.") : L("没有匹配「\(query)」的应用。", "No apps match “\(query)”."))
+                    EmptyHint(symbol: "app.dashed", title: L("没有应用", "No apps"), detail: query.isEmpty ? L("没有可卸载的第三方应用", "No third-party apps") : L("没有匹配「\(query)」的应用", "No apps match “\(query)”"))
                 }
                 ForEach(list) { a in
                     Button { m.select(a) } label: {
@@ -133,7 +133,7 @@ struct UninstallView: View {
                         Text(Fmt.bytes(m.leftovers.filter { m.picked.contains($0.url) }.reduce(0) { $0 + $1.size })).monospacedDigit()
                     }
                     if m.leftovers.isEmpty && !m.findingLeftovers {
-                        Text(L("资源库里没有找到它的数据。", "No data found for it in your Library.")).font(.callout).foregroundStyle(.secondary)
+                        Text(L("没有找到残留文件", "No leftovers found")).font(.callout).foregroundStyle(.secondary)
                     }
                     ScrollView {
                         VStack(spacing: 2) {
@@ -141,8 +141,6 @@ struct UninstallView: View {
                         }
                     }
                     .frame(maxHeight: .infinity)
-                    Text(L("只列出名称与应用标识 \(a.bundleID) 或应用名完全一致的项目。登录启动项按内容匹配。", "Only items named exactly after the bundle id \(a.bundleID) or the app name are listed. Launch agents are matched by content."))
-                        .font(.caption).foregroundStyle(.tertiary)
                     Button(role: .destructive) { m.uninstall() } label: {
                         Label(L("卸载", "Uninstall"), systemImage: "trash").frame(maxWidth: .infinity)
                     }
@@ -154,7 +152,7 @@ struct UninstallView: View {
         } else {
             Card(L("详情", "Details"), symbol: "app.badge") {
                 EmptyHint(symbol: "arrow.down.app", title: L("选一个应用", "Pick an app"),
-                          detail: L("在左边选择一个应用，或者把应用拖到这里。会列出它留下的缓存、偏好设置和数据，确认后一起移到废纸篓。", "Choose an app on the left, or drop one here. Its caches, preferences and data are listed, and after you confirm everything goes to the Trash together."))
+                          detail: L("或把应用拖到这里", "Or drop an app here"))
             }
         }
     }

@@ -33,7 +33,7 @@ struct DuplicatesView: View {
             if m.lastScan == nil {
                 Card(L("重复文件", "Duplicates"), symbol: "doc.on.doc") {
                     EmptyHint(symbol: "doc.on.doc", title: m.scanning ? L("正在扫描…", "Scanning…") : L("还没扫描", "Not scanned yet"),
-                              detail: L("找出内容完全相同的文件和看起来很像的图片。只会读取文件，不会改动任何东西；删除前会让你确认。", "Finds files with identical contents and pictures that look alike. Files are only read, never changed; you confirm before anything is removed."))
+                              detail: L("扫描只读取，删除前会确认", "Read-only; you confirm before removing"))
                 }
                 Spacer(minLength: 0)
             } else {
@@ -42,7 +42,7 @@ struct DuplicatesView: View {
                 if groups.isEmpty {
                     Card(tab == .exact ? L("完全相同", "Identical") : L("相似图片", "Similar images"), symbol: "checkmark.seal") {
                         EmptyHint(symbol: "checkmark.seal", title: L("没有找到", "Nothing found"),
-                                  detail: tab == .exact ? L("这些文件夹里没有内容完全相同的文件。", "No files with identical contents in these folders.") : L("没有看起来相似的图片。", "No similar-looking images."))
+                                  detail: tab == .exact ? L("没有完全相同的文件", "No identical files") : L("没有相似的图片", "No similar images"))
                     }
                     Spacer(minLength: 0)
                 } else {
@@ -50,7 +50,7 @@ struct DuplicatesView: View {
                         LazyVStack(spacing: 10) {
                             ForEach(groups.prefix(300)) { g in groupCard(g) }
                             if groups.count > 300 {
-                                Text(L("还有 \(groups.count - 300) 组未显示，处理完这些后重新扫描即可看到。", "\(groups.count - 300) more groups not shown. Rescan after handling these."))
+                                Text(L("还有 \(groups.count - 300) 组未显示", "\(groups.count - 300) more groups not shown"))
                                     .font(.caption).foregroundStyle(.secondary).padding(8)
                             }
                         }
@@ -62,7 +62,7 @@ struct DuplicatesView: View {
     }
 
     private var subtitle: String {
-        guard m.lastScan != nil else { return L("找出重复的文件和相似的图片，腾出空间", "Find duplicate files and similar images to free up space") }
+        guard m.lastScan != nil else { return L("重复文件和相似图片", "Duplicate files and similar images") }
         return L("扫描了 \(m.scannedFiles) 个文件 · \(Fmt.relative(m.lastScan))", "Scanned \(m.scannedFiles) files · \(Fmt.relative(m.lastScan))")
     }
 
@@ -95,8 +95,6 @@ struct DuplicatesView: View {
                     Button(L("恢复默认", "Reset")) { m.folders = DuplicatesModel.defaultFolders }.buttonStyle(.borderless).disabled(m.scanning)
                 }
             }
-            Text(L("会跳过隐藏文件夹、node_modules、.git、应用和照片图库等包，以及符号链接和只在 iCloud 里的文件。", "Hidden folders, node_modules, .git, packages such as apps and photo libraries, symlinks and iCloud-only files are skipped."))
-                .font(.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -191,7 +189,7 @@ struct DuplicatesView: View {
             Toggle("", isOn: Binding(get: { isOn }, set: { m.toggle(f, on: $0) }))
                 .toggleStyle(.checkbox).labelsHidden()
                 .disabled(!isOn && !m.canSelect(f))
-                .help(!isOn && !m.canSelect(f) ? (m.deletable(f.url) ? L("每组至少保留一个文件", "At least one file per group is kept") : L("白名单或受保护位置，不会删除", "Whitelisted or protected; never deleted")) : "")
+                .help(!isOn && !m.canSelect(f) ? (m.deletable(f.url) ? L("每组至少保留一个文件", "At least one file per group is kept") : L("白名单或受保护，不会删除", "Whitelisted or protected")) : "")
             DupThumb(url: f.url, isImage: f.isImage).frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {

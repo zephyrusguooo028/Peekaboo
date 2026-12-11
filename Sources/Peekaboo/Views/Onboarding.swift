@@ -20,10 +20,10 @@ enum PermissionKind: String, CaseIterable, Identifiable {
 
     var purpose: String {
         switch self {
-        case .screen: return L("截图要用。只在你按下截图快捷键时读取屏幕。", "Needed for screenshots. The screen is only read when you take one.")
-        case .input: return L("打字统计要用。只数按键次数，不记录内容。", "Needed for typing stats. Only key counts, never what you type.")
-        case .fullDisk: return L("「空间变化」要用：量出微信、QQ、照片等受保护文件夹各占多少。只读大小，不读内容。", "For Disk growth: measures protected folders such as WeChat, QQ and Photos. Sizes only, never contents.")
-        case .accessibility: return L("分屏（移动、缩放其他应用的窗口）和剪贴板「自动粘贴」要用。", "Needed for window layout (moving and resizing other apps' windows) and clipboard auto-paste.")
+        case .screen: return L("用于截图，仅截图时读取", "For screenshots, only when capturing")
+        case .input: return L("用于打字统计，只计数", "For typing stats, counts only")
+        case .fullDisk: return L("用于「空间变化」，只读大小", "For Disk growth, sizes only")
+        case .accessibility: return L("用于分屏和自动粘贴", "For window layout and auto-paste")
         }
     }
 
@@ -127,8 +127,8 @@ struct OnboardingView: View {
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.theme.opacity(0.14)))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L("欢迎使用 Peekaboo", "Welcome to Peekaboo")).font(.system(size: 22, weight: .bold, design: .rounded))
-                    Text(L("监控、清理不需要任何权限。下面几项只在用到对应功能时才需要，可以以后再开。",
-                           "Monitoring and cleanup need no permissions. The ones below are only for specific features and can wait."))
+                    Text(L("监控和清理无需权限，以下可稍后开启",
+                           "Monitoring and cleanup need none; these can wait"))
                         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -141,14 +141,14 @@ struct OnboardingView: View {
                 Label(L("权限已生效，正在重启 Peekaboo…", "Permission granted, restarting Peekaboo…"), systemImage: "arrow.clockwise")
                     .foregroundStyle(Palette.disk)
             } else {
-                Text(L("系统设置里打开开关后，这里会自动变绿；需要重启才能生效时 Peekaboo 会自己重启。",
-                       "Turn the switch on in System Settings and this turns green by itself; Peekaboo restarts on its own if needed."))
+                Text(L("开启后自动变绿",
+                       "Turns green once granted"))
                     .font(.caption).foregroundStyle(.secondary)
             }
 
             HStack {
                 Button(L("我已打开开关，重启生效", "I turned it on, restart now")) { w.restart() }
-                    .help(L("如果开关已打开但这里还没变绿，重启一次就好。", "If a switch is on but this stays grey, a restart applies it."))
+                    .help(L("开关已开但未变绿时使用", "Use if a switch is on but not green"))
                 Spacer()
                 Button(L("完成", "Done")) { OnboardingWindow.close() }
                     .buttonStyle(.borderedProminent)

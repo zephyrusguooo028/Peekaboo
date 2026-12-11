@@ -100,9 +100,9 @@ enum MenuMetric: String, CaseIterable, Identifiable {
 @MainActor
 func statusSentence(_ m: SystemMonitor, _ s: AppSettings) -> String {
     let cpu = Fmt.pct(m.cpu.total)
-    if m.memory.pressureLevel >= 4 { return L("内存压力很大，可以关掉一些应用", "Memory pressure is high, consider quitting some apps") }
+    if m.memory.pressureLevel >= 4 { return L("内存压力大，可退出一些应用", "High memory pressure") }
     if m.disk.total > 0, Double(m.disk.available) < Double(s.alertDiskGB) * 1_073_741_824 {
-        return L("磁盘只剩 \(Fmt.bytes(m.disk.available))，去清理一下吧", "Only \(Fmt.bytes(m.disk.available)) of disk left, time to clean up")
+        return L("磁盘仅剩 \(Fmt.bytes(m.disk.available))", "Only \(Fmt.bytes(m.disk.available)) disk left")
     }
     if m.cpu.total > 0.9 { return L("CPU 满载中 \(cpu)", "CPU maxed out at \(cpu)") }
     if m.cpu.total > 0.6 { return L("有点忙，CPU \(cpu)", "A bit busy, CPU \(cpu)") }

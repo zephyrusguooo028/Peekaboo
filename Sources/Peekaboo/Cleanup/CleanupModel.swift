@@ -27,12 +27,12 @@ enum CleanupCategory: String, CaseIterable, Identifiable {
     }
     var note: String {
         switch self {
-        case .devCache: return L("npm / pip / Go 等工具的下载和编译缓存，删掉后下次用到会重新下载。", "Download and build caches from npm, pip, Go and other tools. They are re-downloaded the next time they're needed.")
-        case .projectArtifacts: return L("node_modules、dist 等可重新生成的目录。默认只勾选长期没改动的项目。", "Regenerable folders like node_modules and dist. Only projects untouched for a long time are selected by default.")
-        case .appCache: return L("各应用的缓存。默认只勾选当前没在运行的应用。", "Caches of individual apps. Only apps that aren't running are selected by default.")
-        case .logs: return L("应用和系统写下的日志，通常可以放心删除。", "Logs written by apps and the system. Usually safe to delete.")
-        case .downloads: return L("下载文件夹里很久没动过的文件和安装包，请自己确认后勾选。", "Files and installers in Downloads that haven't been touched in a long time. Review before selecting.")
-        case .largeFiles: return L("整个用户目录里的大文件，来自磁盘页的扫描结果，请自己确认后勾选。", "Large files across your home folder, from the Disk scan. Review before selecting.")
+        case .devCache: return L("npm / pip / Go 等，用到时会重新下载", "npm, pip, Go and more; re-downloaded as needed")
+        case .projectArtifacts: return L("node_modules、dist 等，可重新生成", "node_modules, dist and more; regenerable")
+        case .appCache: return L("默认只勾选未运行的应用", "Only apps not running are preselected")
+        case .logs: return L("通常可放心删除", "Usually safe to delete")
+        case .downloads: return L("请确认后再勾选", "Review before selecting")
+        case .largeFiles: return L("来自磁盘扫描，请确认后勾选", "From the Disk scan; review first")
         }
     }
 }
@@ -267,7 +267,7 @@ final class CleanupModel {
         for p in projects.projects {
             let stale = Fmt.daysAgo(p.lastModified) >= staleDays
             for a in p.artifacts where a.size > 1024 * 1024 {
-                let note = a.safe ? a.kind.title : L("\(a.kind.title)（未在 .gitignore 中，请确认）", "\(a.kind.title) (not in .gitignore, please check)")
+                let note = a.safe ? a.kind.title : L("\(a.kind.title)（不在 .gitignore，请确认）", "\(a.kind.title) (not in .gitignore, check)")
                 arts.append(CleanupItem(url: a.url, title: "\(p.displayName) / \(a.url.lastPathComponent)",
                                         subtitle: L("\(note) · 项目 \(Fmt.relative(p.lastModified))修改", "\(note) · project modified \(Fmt.relative(p.lastModified))"),
                                         size: a.size, category: .projectArtifacts, recommended: a.safe && stale))
@@ -317,7 +317,7 @@ final class CleanupModel {
                 if o.count > 0 { self.log(CleanupRecord(date: Date(), bytes: o.freed, count: o.count, permanent: permanent)) }
                 self.working = false
                 self.lastResult = permanent ? L("已删除 \(o.count) 项，释放 \(Fmt.bytes(o.freed))", "Deleted \(o.count) items, freed \(Fmt.bytes(o.freed))")
-                                            : L("已把 \(o.count) 项（\(Fmt.bytes(o.freed))）移到废纸篓，清空废纸篓后才会真正释放空间", "Moved \(o.count) items (\(Fmt.bytes(o.freed))) to the Trash. Space is freed once you empty the Trash.")
+                                            : L("已移 \(o.count) 项（\(Fmt.bytes(o.freed))）到废纸篓，清空后释放", "Moved \(o.count) items (\(Fmt.bytes(o.freed))) to Trash; empty it to free space")
                 completion(o)
             }
         }

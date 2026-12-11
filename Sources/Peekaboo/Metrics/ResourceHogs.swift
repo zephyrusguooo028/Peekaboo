@@ -17,12 +17,12 @@ struct ResourceHog: Identifiable, Hashable {
             let n = max(ProcessInfo.processInfo.activeProcessorCount, 1)
             let cores = String(format: "%.1f", avgCPU)
             let share = Fmt.pct(avgCPU / Double(n))
-            return L("持续占用 CPU，近几分钟平均 \(Fmt.pct(avgCPU))（约 \(cores) 个核心，占整机 \(share)）",
-                     "Busy for a while, averaging \(Fmt.pct(avgCPU)) CPU (about \(cores) cores, \(share) of the whole machine)")
+            return L("近几分钟平均 \(Fmt.pct(avgCPU)) · 约 \(cores) 核 · 占整机 \(share)",
+                     "Avg \(Fmt.pct(avgCPU)) recently · ~\(cores) cores · \(share) of machine")
         case .idleMemory:
             let m = idleMinutes ?? 0
             let t = m >= 60 ? L("\(m / 60) 小时", "\(m / 60) h") : L("\(m) 分钟", "\(m) min")
-            return L("占用 \(Fmt.bytes(group.memory))，\(t)没用过", "Using \(Fmt.bytes(group.memory)), unused for \(t)")
+            return L("\(t)未使用", "Unused for \(t)")
         }
     }
 }
@@ -83,16 +83,16 @@ enum ResourceHogs {
         switch mem.pressureLevel {
         case 4:
             return (L("内存很紧张", "Memory is tight"),
-                    L("系统已经在大量压缩内存、用硬盘当内存，会明显变卡。退出几个占内存大的应用最有效。",
-                      "macOS is compressing heavily and swapping to disk, which slows things down. Quitting a few large apps helps most."), 4)
+                    L("已在大量交换，退出几个大应用最有效",
+                      "Heavy swapping; quit a few large apps"), 4)
         case 2:
             return (L("内存有点紧", "Memory is getting tight"),
-                    L("还能正常用，但再多开几个大应用就会变慢。可以退出下面这些很久没用的应用。",
-                      "Still fine, but a few more big apps will slow things down. Consider quitting the unused apps below."), 2)
+                    L("可退出下面久未使用的应用",
+                      "Consider quitting idle apps below"), 2)
         default:
             return (L("内存充足", "Memory is fine"),
-                    L("「已用」里有 \(cached) 是系统缓存，需要时会自动让出，不用手动清理。",
-                      "\(cached) of what looks used is file cache that macOS frees on demand. Nothing to clean."), 1)
+                    L("其中 \(cached) 是可自动释放的缓存",
+                      "\(cached) of it is reclaimable cache"), 1)
         }
     }
 

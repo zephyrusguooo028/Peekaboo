@@ -11,7 +11,7 @@ struct CleanupView: View {
     var body: some View {
         let c = app.cleanup
         VStack(alignment: .leading, spacing: 16) {
-            PageHeader(title: L("清理", "Clean up"), subtitle: c.lastScan == nil ? L("找出可以安全删掉的缓存、构建产物和旧文件", "Find caches, build output and old files that are safe to delete")
+            PageHeader(title: L("清理", "Clean up"), subtitle: c.lastScan == nil ? L("缓存、构建产物和旧文件", "Caches, build output and old files")
                                                                  : L("找到 \(Fmt.bytes(c.allItems.reduce(0) { $0 + $1.size }))，推荐清理 \(Fmt.bytes(c.recommendedSize))", "Found \(Fmt.bytes(c.allItems.reduce(0) { $0 + $1.size })), \(Fmt.bytes(c.recommendedSize)) recommended")) {
                 HStack {
                     if c.scanning || app.projects.scanning { ProgressView().controlSize(.small) }
@@ -35,7 +35,7 @@ struct CleanupView: View {
             if c.lastScan == nil && !c.scanning {
                 Card(L("准备好了", "Ready"), symbol: "sparkles") {
                     EmptyHint(symbol: "sparkles", title: L("点「开始扫描」", "Click “Start scan”"),
-                              detail: L("会检查开发工具缓存、项目依赖和构建产物、应用缓存、日志、下载文件夹和大文件。\n扫描只读取，不会删除任何东西。", "Checks developer caches, project dependencies and build output, app caches, logs, Downloads and large files.\nScanning only reads, it never deletes anything."))
+                              detail: L("扫描只读取，不删除", "Scanning is read-only"))
                 }
                 Spacer()
             } else {
@@ -88,7 +88,7 @@ struct CleanupView: View {
                 Button(L("全选推荐", "Select recommended")) { c.selected = Set(c.allItems.filter(\.recommended).map(\.url)) }.fixedSize()
                 Button(L("全不选", "Select none")) { c.selected = [] }.fixedSize()
             }
-            Text(permanent ? L("直接删除不能恢复，空间马上释放。", "Deleted items can't be restored. Space is freed right away.") : L("移到废纸篓可以恢复，但要清空废纸篓后空间才真正释放。", "Items in the Trash can be restored, but space is only freed once you empty the Trash."))
+            Text(permanent ? L("直接删除，不可恢复", "Deleted permanently, no undo") : L("清空废纸篓后才释放空间", "Space is freed when the Trash is emptied"))
                 .font(.caption).foregroundStyle(permanent ? Palette.danger : .secondary)
         }
     }
@@ -98,13 +98,13 @@ struct CleanupView: View {
             if c.trashReadable {
                 Text(Fmt.bytes(c.trashSize)).font(.system(size: 26, weight: .semibold, design: .rounded)).monospacedDigit()
                 Button(L("清空废纸篓…", "Empty Trash…")) {
-                    if FileActions.confirm(L("清空废纸篓？", "Empty the Trash?"), L("将永久删除废纸篓里的 \(Fmt.bytes(c.trashSize))，不能恢复。", "This permanently deletes \(Fmt.bytes(c.trashSize)) in the Trash. It can't be undone."), ok: L("清空", "Empty")) {
+                    if FileActions.confirm(L("清空废纸篓？", "Empty the Trash?"), L("永久删除 \(Fmt.bytes(c.trashSize))，不可恢复。", "Permanently deletes \(Fmt.bytes(c.trashSize)). No undo."), ok: L("清空", "Empty")) {
                         c.emptyTrash { _ in }
                     }
                 }
                 .disabled(c.trashSize == 0 || c.working)
             } else {
-                Text(L("需要「完全磁盘访问」权限才能读取废纸篓。", "Full Disk Access is required to read the Trash.")).font(.callout).foregroundStyle(.secondary)
+                Text(L("需要「完全磁盘访问」权限", "Requires Full Disk Access")).font(.callout).foregroundStyle(.secondary)
                 Button(L("打开系统设置", "Open System Settings")) { FileActions.openFullDiskAccessSettings() }
             }
         }
@@ -209,7 +209,7 @@ struct CleanupView: View {
         let size = list.reduce(Int64(0)) { $0 + $1.size }
         let preview = list.prefix(10).map { "• \($0.title)  \(Fmt.bytes($0.size))" }.joined(separator: "\n")
             + (list.count > 10 ? L("\n…等 \(list.count) 项", "\n…\(list.count) items in total") : "")
-        let tail = permanent ? L("\n\n直接删除不能恢复。", "\n\nDeleted items can't be restored.") : L("\n\n会移到废纸篓，可以恢复。", "\n\nItems will be moved to the Trash and can be restored.")
+        let tail = permanent ? L("\n\n直接删除，不可恢复。", "\n\nDeleted permanently, no undo.") : L("\n\n可从废纸篓恢复。", "\n\nRecoverable from the Trash.")
         guard FileActions.confirm(permanent ? L("直接删除 \(Fmt.bytes(size))？", "Delete \(Fmt.bytes(size)) immediately?") : L("把 \(Fmt.bytes(size)) 移到废纸篓？", "Move \(Fmt.bytes(size)) to the Trash?"),
                                   preview + tail, ok: permanent ? L("删除", "Delete") : L("移到废纸篓", "Move to Trash"), destructive: true) else { return }
         c.perform(list, permanent: permanent) { o in
@@ -218,7 +218,7 @@ struct CleanupView: View {
             for u in done { app.disk.removedFile(u) }
             if !o.failures.isEmpty || !o.skipped.isEmpty {
                 var lines = o.failures.prefix(8).map { L("\($0.0.tildePath)：\($0.1)", "\($0.0.tildePath): \($0.1)") }
-                if !o.skipped.isEmpty { lines.append(L("跳过 \(o.skipped.count) 项（白名单或受保护位置）", "Skipped \(o.skipped.count) items (whitelisted or protected)")) }
+                if !o.skipped.isEmpty { lines.append(L("跳过 \(o.skipped.count) 项（白名单或受保护）", "Skipped \(o.skipped.count) (whitelisted or protected)")) }
                 _ = FileActions.confirm(L("部分项目没有清理", "Some items weren't cleaned"), lines.joined(separator: "\n"), ok: L("好", "OK"), destructive: false)
             }
         }
@@ -237,13 +237,13 @@ struct CleanupView: View {
                 let list = picked
                 let names = list.prefix(8).map { "• \($0.group.name)" }.joined(separator: "\n")
                 guard FileActions.confirm(L("退出 \(list.count) 个应用？", "Quit \(list.count) apps?"),
-                                          names + L("\n\n会像 ⌘Q 一样让它们自己保存后退出，有未保存内容的应用会先询问你。",
-                                                    "\n\nThey quit like ⌘Q, so apps with unsaved work will ask you first."),
+                                          names + L("\n\n像 ⌘Q 一样正常退出，未保存的会先询问。",
+                                                    "\n\nQuits like ⌘Q; unsaved work prompts first."),
                                           ok: L("退出", "Quit")) else { return }
                 let r = ResourceHogs.quit(list)
                 pickedHogs.subtract(list.map(\.id))
-                hogResult = L("已请求退出 \(r.count) 个应用，约可释放 \(Fmt.bytes(r.memory)) 内存",
-                              "Asked \(r.count) apps to quit, freeing about \(Fmt.bytes(r.memory))")
+                hogResult = L("已请求退出 \(r.count) 个应用，约释放 \(Fmt.bytes(r.memory))",
+                              "Asked \(r.count) apps to quit, ~\(Fmt.bytes(r.memory)) freed")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) { app.monitor.refreshProcesses() }
             } label: {
                 Label(L("退出所选", "Quit selected"), systemImage: "xmark.circle")
@@ -269,8 +269,8 @@ struct CleanupView: View {
             Divider()
             if hogs.isEmpty {
                 Text(app.monitor.processSamples < 3
-                     ? L("正在观察各个应用的占用情况，几秒后显示…", "Watching app usage, results in a few seconds…")
-                     : L("没有发现持续占用 CPU 或长时间闲置的大内存应用，一切正常。", "No busy or long-idle memory-heavy apps found. All good."))
+                     ? L("观察中…", "Watching…")
+                     : L("没有占用异常的应用", "No resource hogs"))
                     .foregroundStyle(.secondary).font(.callout)
             }
             ForEach(hogs) { h in
@@ -298,9 +298,6 @@ struct CleanupView: View {
             .onAppear {
                 if !hogsInitialised { pickedHogs = Set(hogs.filter(\.recommended).map(\.id)); hogsInitialised = true }
             }
-            Text(L("只会正常退出应用（像 ⌘Q），不会强制结束；系统进程、Finder、程序坞和 Peekaboo 自己不会出现在这里。",
-                   "Apps are quit normally (like ⌘Q), never force-killed. System processes, Finder, the Dock and Peekaboo itself are never listed."))
-                .font(.caption).foregroundStyle(.tertiary)
         }
     }
 }

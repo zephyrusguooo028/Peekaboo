@@ -10,7 +10,7 @@ struct TypingView: View {
         let s = app.settings
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                PageHeader(title: L("打字", "Typing"), subtitle: L("只统计按了多少次、按的哪个键，从不记录你打了什么内容", "Counts only how many keys you press and which ones, never what you type")) {
+                PageHeader(title: L("打字", "Typing"), subtitle: L("只计数，不记录内容", "Counts keys, never content")) {
                     Toggle(L("开启打字统计", "Enable typing stats"), isOn: Binding(get: { s.typingEnabled }, set: {
                         s.typingEnabled = $0
                         // Turning it on also shows today's count in the menu bar (can be unticked in Settings).
@@ -23,9 +23,7 @@ struct TypingView: View {
                 if s.typingEnabled && !t.permissionGranted {
                     Card(L("需要「输入监控」权限", "Input Monitoring permission required"), symbol: "lock.shield") {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(L("macOS 要求统计按键的应用获得「输入监控」权限。Peekaboo 只数按键次数，不记录内容，也不联网。", "macOS requires Input Monitoring permission for apps that count keystrokes. Peekaboo only counts key presses, never records content, and never goes online."))
-                                .foregroundStyle(.secondary)
-                            Text(L("1. 点「去授权」，在 系统设置 › 隐私与安全性 › 输入监控 里打开 Peekaboo 的开关。\n2. 如果列表里已经有 Peekaboo 但开关打开了还是没反应，先选中它点「−」删掉，再回来点一次「去授权」。\n3. 授权后这里会自动检测；如果一直没变化，点「重启 Peekaboo」。", "1. Click “Grant access” and turn on Peekaboo in System Settings › Privacy & Security › Input Monitoring.\n2. If Peekaboo is already listed and enabled but nothing happens, select it, click “−” to remove it, then click “Grant access” again.\n3. This page detects access automatically. If nothing changes, click “Restart Peekaboo”."))
+                            Text(L("在 系统设置 › 隐私与安全性 › 输入监控 中打开 Peekaboo\n已打开仍无效：用「−」移除后重新授权", "Turn on Peekaboo in System Settings › Privacy & Security › Input Monitoring\nAlready on but not working? Remove it with “−” and grant again"))
                                 .font(.callout).foregroundStyle(.secondary)
                             HStack {
                                 Button(L("去授权", "Grant access")) { t.requestPermission() }.buttonStyle(.borderedProminent)
@@ -45,7 +43,7 @@ struct TypingView: View {
                 } else if !s.typingEnabled && t.days.isEmpty {
                     Card(L("打字统计", "Typing stats"), symbol: "keyboard") {
                         EmptyHint(symbol: "keyboard", title: L("还没开启", "Not enabled"),
-                                  detail: L("打开右上角的开关，就能看到每天敲了多少键、哪个时段最勤快、最常按的键和在哪些应用里打字最多。\n只计数，不记录内容。", "Turn on the switch at the top right to see how many keys you press each day, your busiest hours, your most-used keys and the apps you type in most.\nOnly counts, never records content."))
+                                  detail: L("打开右上角的开关", "Turn on the switch at the top right"))
                     }
                 }
 
@@ -64,7 +62,7 @@ struct TypingView: View {
                         Stepper(L("每日目标 \(s.typingGoal) 次", "Daily goal: \(s.typingGoal) keys"), value: Binding(get: { s.typingGoal }, set: { s.typingGoal = $0 }), in: 1000...100_000, step: 1000)
                         Spacer()
                         Button(L("清空全部打字数据…", "Clear all typing data…"), role: .destructive) {
-                            if FileActions.confirm(L("清空打字数据？", "Clear typing data?"), L("会删除所有已记录的打字统计，不能恢复。", "This deletes all recorded typing stats. It can't be undone."), ok: L("清空", "Clear")) { t.clearAll() }
+                            if FileActions.confirm(L("清空打字数据？", "Clear typing data?"), L("删除全部打字统计，不可恢复。", "Deletes all typing stats. No undo."), ok: L("清空", "Clear")) { t.clearAll() }
                         }
                     }
                     .font(.callout)

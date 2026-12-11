@@ -102,8 +102,13 @@ final class AlertManager: NSObject, UNUserNotificationCenterDelegate {
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
         let raw = response.notification.request.content.userInfo["tab"] as? String
         let action = response.actionIdentifier
+        let isUpdate = response.notification.request.identifier == "update"
         Task { @MainActor in
-            if action == "install" { Updater.shared.install(); return }
+            if isUpdate {
+                UpdateWindow.show()
+                if action == "install" { Updater.shared.install() }
+                return
+            }
             WindowManager.shared.show(MainTab(rawValue: raw ?? "") ?? .overview)
         }
         done()

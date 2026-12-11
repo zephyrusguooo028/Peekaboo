@@ -47,6 +47,11 @@ enum Entry {
             }
             exit(0)
         }
+        if let i = args.firstIndex(of: "--update-preview"), i + 1 < args.count {
+            _ = NSApplication.shared
+            MainActor.assumeIsolated { UpdateWindow.renderPreviews(to: URL(fileURLWithPath: args[i + 1])) }
+            exit(0)
+        }
         if args.contains("--selftest") {
             SelfTest.run()
             exit(0)

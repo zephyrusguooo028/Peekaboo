@@ -213,7 +213,7 @@ struct BatteryView: View {
                 } else {
                     Card(L("没有电池", "No battery"), symbol: "powerplug") {
                         EmptyHint(symbol: "powerplug", title: L("这台 Mac 一直插着电", "This Mac runs on mains power"),
-                                  detail: L("台式 Mac 没有电池，所以没有电量、健康度和充电记录。", "Desktop Macs have no battery, so there is no charge, health or charging history to show."))
+                                  detail: "")
                         if detail.adapterWatts != nil || detail.adapterName != nil {
                             Divider()
                             StatLine(label: L("电源适配器", "Power adapter"), value: adapterText)
@@ -317,7 +317,7 @@ struct BatteryView: View {
         }) {
             if pts.count < 2 {
                 EmptyHint(symbol: "clock", title: L("正在记录", "Recording"),
-                          detail: L("Peekaboo 每 5 分钟记一次电量，保留 7 天。运行一会儿就能看到曲线。", "Peekaboo records the charge every 5 minutes and keeps 7 days. Leave it running for a while to see the chart."))
+                          detail: L("每 5 分钟记一次，稍后显示曲线", "Every 5 minutes; check back soon"))
             } else {
                 Chart {
                     ForEach(chargingSpans(pts), id: \.0) { s in
@@ -382,7 +382,7 @@ struct BatteryView: View {
             Text(onBattery ? L("正在使用电池", "On battery") : L("当前接着电源", "Plugged in")).font(.caption).foregroundStyle(.secondary)
         }) {
             if list.isEmpty {
-                Text(L("现在没有明显耗电的应用。", "No app is using much energy right now.")).foregroundStyle(.secondary)
+                Text(L("暂无明显耗电的应用", "Nothing draining much")).foregroundStyle(.secondary)
             } else {
                 VStack(spacing: 8) {
                     ForEach(Array(list), id: \.0.id) { g, cpu in
@@ -396,11 +396,7 @@ struct BatteryView: View {
                     }
                 }
             }
-            Text(onBattery
-                 ? L("按最近一段时间的平均 CPU 排序，CPU 越高通常越耗电。这是估算，不含屏幕、GPU 和网络的耗电。",
-                     "Sorted by recent average CPU; higher CPU usually means more battery drain. This is an estimate and leaves out display, GPU and network power.")
-                 : L("拔掉电源后，这些应用最可能耗电。按最近一段时间的平均 CPU 估算。",
-                     "Once unplugged, these apps are the most likely to drain the battery. Estimated from recent average CPU."))
+            Text(L("按近期平均 CPU 估算", "Estimated from recent CPU"))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
