@@ -37,9 +37,6 @@ struct GrowthView: View {
 
                 if let snap = g.latest { breakdownCard(snap) }
 
-                Text(L("Peekaboo 每小时记一次可用空间，每天量一次各个文件夹的大小，只记大小，不读文件内容。一天少了 5 GB 以上会提醒你（设置 › 提醒）。",
-                       "Peekaboo records free space hourly and folder sizes daily: sizes only, never file contents. You get a notification when the disk loses more than 5 GB in a day (Settings › Alerts)."))
-                    .font(.caption).foregroundStyle(.secondary)
             }
             .padding(24)
         }
@@ -68,7 +65,7 @@ struct GrowthView: View {
                 Text(c < 0 ? L("可用空间减少", "less free space") : L("可用空间增加", "more free space")).font(.caption2).foregroundStyle(.secondary)
             } else {
                 Text("—").font(.system(size: 22, weight: .semibold, design: .rounded)).foregroundStyle(.tertiary)
-                Text(L("记录还不够长", "Not enough history yet")).font(.caption2).foregroundStyle(.secondary)
+                Text(L("记录不足", "Not enough data")).font(.caption2).foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -81,7 +78,7 @@ struct GrowthView: View {
     private func chart(_ g: DiskGrowth) -> some View {
         let pts = g.history.suffix(30 * 24)
         if pts.count < 2 {
-            Text(L("刚开始记录，几个小时后这里会出现曲线。", "Just started recording; the chart appears after a few hours."))
+            Text(L("几小时后显示曲线", "Chart appears in a few hours"))
                 .foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 120)
         } else {
             Chart(Array(pts.enumerated()), id: \.offset) { _, p in
@@ -100,8 +97,8 @@ struct GrowthView: View {
             Image(systemName: "lock.shield").font(.system(size: 22)).foregroundStyle(Palette.warn)
             VStack(alignment: .leading, spacing: 2) {
                 Text(L("开启「完全磁盘访问」才能看全", "Turn on Full Disk Access to see everything")).font(.headline)
-                Text(L("微信、QQ、照片、邮件等应用的数据在 macOS 保护的文件夹里，没有这个权限时 Peekaboo 量出来是 0。只读大小，不读内容。",
-                       "WeChat, QQ, Photos, Mail and other apps keep their data in folders macOS protects; without this permission they measure as 0. Sizes only, never contents."))
+                Text(L("否则微信、照片等数据显示为 0，只读大小",
+                       "Otherwise WeChat, Photos etc. read as 0. Sizes only"))
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
@@ -126,15 +123,15 @@ struct GrowthView: View {
             if g.latest == nil {
                 HStack(spacing: 10) {
                     ProgressView().controlSize(.small)
-                    Text(g.scanning ? L("正在量各个文件夹的大小…", "Measuring folders…") : L("第一次扫描会在启动一分多钟后自动开始，也可以点「立即扫描」。", "The first scan starts a minute or so after launch, or click Scan now."))
+                    Text(g.scanning ? L("正在量各个文件夹的大小…", "Measuring folders…") : L("启动约一分钟后自动扫描", "Scans automatically after launch"))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 80)
             } else if items.isEmpty {
                 let base = g.baseline(hours: span) == nil
-                Text(base ? L("要对比需要更早的记录：每天会自动量一次，\(span > 24 ? "7 天" : "明天")后这里就能看出谁在长。下面先列出现在最大的。",
-                               "Comparing needs older snapshots: one is taken every day, so check back \(span > 24 ? "in a week" : "tomorrow"). Here's what's largest now.")
-                          : L("这段时间没有哪个文件夹长了 100 MB 以上。", "No folder grew by more than 100 MB in this period."))
+                Text(base ? L("\(span > 24 ? "7 天" : "明天")后可对比",
+                               "Comparison available \(span > 24 ? "in a week" : "tomorrow")")
+                          : L("没有文件夹增长超过 100 MB", "No folder grew over 100 MB"))
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Divider()
                 Text(L("目前最大", "Largest now")).font(.subheadline.weight(.semibold))
@@ -184,8 +181,8 @@ struct GrowthView: View {
                 }
             }
             .frame(height: 14)
-            legend(Palette.disk, L("Peekaboo 量到的文件", "Files Peekaboo measured"), s.seen)
-            legend(Palette.cpu, L("macOS 自身（系统、启动和更新文件、恢复、交换）", "macOS itself (system, boot & update files, recovery, swap)"), sys)
+            legend(Palette.disk, L("已统计的文件", "Measured files"), s.seen)
+            legend(Palette.cpu, L("macOS 系统", "macOS"), sys)
             legend(Color.gray.opacity(0.45), L("看不到的空间", "Not accounted for"), unseen)
             if unseen > 5 * gb {
                 Text(fullDiskHint)
@@ -196,9 +193,9 @@ struct GrowthView: View {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "arrow.down.app").font(.system(size: 18)).foregroundStyle(Palette.cpu)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(L("有一个 macOS 更新已下载，等待安装（约 \(Fmt.bytes(max(0, (s.volumes["Preboot"] ?? 0) - 6 * gb))) ）", "A macOS update is downloaded and waiting to install (about \(Fmt.bytes(max(0, (s.volumes["Preboot"] ?? 0) - 6 * gb))))")).font(.headline)
-                        Text(L("别手动删：它在系统保护的分区里。装上更新（系统设置 › 通用 › 软件更新）后会自动释放；不想更新可以关掉自动下载，macOS 会在空间紧张时自己清掉。",
-                               "Don't delete it by hand: it lives on a protected system volume. Installing the update (System Settings › General › Software Update) frees it; or turn off automatic downloads and macOS removes it when space runs low."))
+                        Text(L("macOS 更新待安装（约 \(Fmt.bytes(max(0, (s.volumes["Preboot"] ?? 0) - 6 * gb)))）", "macOS update pending (~\(Fmt.bytes(max(0, (s.volumes["Preboot"] ?? 0) - 6 * gb))))")).font(.headline)
+                        Text(L("勿手动删除，安装更新后自动释放",
+                               "Don't delete by hand; installing frees it"))
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         Button(L("打开软件更新", "Open Software Update")) {
                             if let u = URL(string: "x-apple.systempreferences:com.apple.Software-Update-Settings.extension") { NSWorkspace.shared.open(u) }
@@ -212,10 +209,10 @@ struct GrowthView: View {
 
     private var fullDiskHint: String {
         DiskGrowth.shared.fullDiskAccess || Demo.active
-            ? L("看不到的部分通常是其他用户的文件、本地快照（时间机器 / 系统更新）和系统自己的数据库。",
-                "The rest is usually other users' files, local snapshots (Time Machine / updates) and system databases.")
-            : L("看不到的部分大多在受保护的应用数据里（微信、QQ、照片、邮件…）。开启「完全磁盘访问」后会按应用列出来。",
-                "Most of the rest is in protected app data (WeChat, QQ, Photos, Mail…). Turn on Full Disk Access to list it by app.")
+            ? L("多为其他用户文件、本地快照和系统数据",
+                "Mostly other users' files, snapshots and system data")
+            : L("多为受保护的应用数据，需「完全磁盘访问」",
+                "Mostly protected app data; needs Full Disk Access")
     }
 
     private func seg(_ f: Double, _ c: Color, _ w: CGFloat) -> some View {

@@ -192,7 +192,7 @@ struct EmptyHint: View {
         VStack(spacing: 10) {
             Image(systemName: symbol).font(.system(size: 36)).foregroundStyle(.tertiary)
             Text(title).font(.headline)
-            Text(detail).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            if !detail.isEmpty { Text(detail).foregroundStyle(.secondary).multilineTextAlignment(.center) }
         }
         .frame(maxWidth: .infinity, minHeight: 220)
     }
@@ -240,14 +240,14 @@ enum FileActions {
     @MainActor
     static func trash(_ url: URL, size: Int64) -> Bool {
         guard CleanupModel.isSafeTarget(url) else {
-            _ = confirm(L("不能删除这个位置", "This location can't be deleted"), L("\(url.tildePath) 是受保护的系统或个人目录。", "\(url.tildePath) is a protected system or personal folder."), ok: L("好", "OK"), destructive: false)
+            _ = confirm(L("不能删除这个位置", "This location can't be deleted"), L("\(url.tildePath) 是受保护的目录。", "\(url.tildePath) is a protected folder."), ok: L("好", "OK"), destructive: false)
             return false
         }
         if AppSettings.shared.isWhitelisted(url) {
-            _ = confirm(L("这个位置在白名单里", "This location is whitelisted"), L("\(url.tildePath) 已被加入白名单，Peekaboo 不会删除它。", "\(url.tildePath) is on the whitelist, so Peekaboo won't delete it."), ok: L("好", "OK"), destructive: false)
+            _ = confirm(L("这个位置在白名单里", "This location is whitelisted"), L("\(url.tildePath) 在白名单中。", "\(url.tildePath) is whitelisted."), ok: L("好", "OK"), destructive: false)
             return false
         }
-        guard confirm(L("移到废纸篓？", "Move to Trash?"), L("\(url.tildePath)\n\(Fmt.bytes(size))\n\n可以在废纸篓里恢复。", "\(url.tildePath)\n\(Fmt.bytes(size))\n\nYou can restore it from the Trash."), ok: L("移到废纸篓", "Move to Trash")) else { return false }
+        guard confirm(L("移到废纸篓？", "Move to Trash?"), L("\(url.tildePath)\n\(Fmt.bytes(size))\n\n可从废纸篓恢复。", "\(url.tildePath)\n\(Fmt.bytes(size))\n\nRecoverable from the Trash."), ok: L("移到废纸篓", "Move to Trash")) else { return false }
         do {
             try FileManager.default.trashItem(at: url, resultingItemURL: nil)
             return true

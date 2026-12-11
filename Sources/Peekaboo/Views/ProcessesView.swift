@@ -63,8 +63,8 @@ struct ProcessesView: View {
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(nsColor: .controlBackgroundColor)))
             .frame(maxHeight: .infinity)
 
-            Text(L("只显示当前用户能读取的进程。CPU 100% = 占满一个核心；这台 Mac 有 \(ProcessInfo.processInfo.activeProcessorCount) 个核心，全部占满是 \(ProcessInfo.processInfo.activeProcessorCount * 100)%，顶部的整体 CPU 是按整机算的。退出会像 ⌘Q 一样让应用自己保存后关闭。",
-                   "Only processes readable by the current user are shown. CPU 100% = one full core; this Mac has \(ProcessInfo.processInfo.activeProcessorCount) cores, so all of them busy is \(ProcessInfo.processInfo.activeProcessorCount * 100)%. The overall CPU at the top is for the whole machine. Quit works like ⌘Q, letting the app save before closing."))
+            Text(L("CPU 100% = 一个核心，共 \(ProcessInfo.processInfo.activeProcessorCount) 核",
+                   "CPU 100% = one core, \(ProcessInfo.processInfo.activeProcessorCount) cores total"))
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(24)
@@ -110,10 +110,10 @@ struct ProcessesView: View {
 
     private func quit(_ g: AppGroup, force: Bool) {
         let what = g.isApp ? L("应用「\(g.name)」", "app “\(g.name)”") : L("进程「\(g.name)」", "process “\(g.name)”")
-        let msg = force ? L("强制退出不会保存未保存的内容。", "Force quitting discards unsaved changes.") : L("应用会自己处理保存，和 ⌘Q 一样。", "The app handles saving itself, just like ⌘Q.")
+        let msg = force ? L("未保存的内容会丢失。", "Unsaved changes will be lost.") : L("等同于 ⌘Q。", "Same as ⌘Q.")
         guard FileActions.confirm(force ? L("强制退出\(what)？", "Force quit \(what)?") : L("退出\(what)？", "Quit \(what)?"), msg, ok: force ? L("强制退出", "Force quit") : L("退出", "Quit"), destructive: force) else { return }
         if !ProcessControl.quit(g, force: force) {
-            _ = FileActions.confirm(L("没能退出", "Couldn't quit"), L("可能没有权限，或者它是系统进程。", "You may not have permission, or it's a system process."), ok: L("好", "OK"), destructive: false)
+            _ = FileActions.confirm(L("没能退出", "Couldn't quit"), L("可能没有权限，或是系统进程。", "No permission, or a system process."), ok: L("好", "OK"), destructive: false)
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { app.monitor.refreshProcesses() }
     }

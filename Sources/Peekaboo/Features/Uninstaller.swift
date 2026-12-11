@@ -235,7 +235,7 @@ final class UninstallModel {
     func dropped(_ url: URL) -> Bool {
         guard url.pathExtension == "app" else { return false }
         guard let app = AppCatalog.info(url) else {
-            _ = FileActions.confirm(L("不能卸载这个应用", "This app can't be uninstalled"), L("Peekaboo 不卸载 Apple 自带的应用和它自己。", "Peekaboo doesn't uninstall Apple's apps or itself."), ok: L("好", "OK"), destructive: false)
+            _ = FileActions.confirm(L("不能卸载这个应用", "This app can't be uninstalled"), L("不支持 Apple 自带应用和 Peekaboo 自己。", "Apple apps and Peekaboo itself aren't supported."), ok: L("好", "OK"), destructive: false)
             return false
         }
         if !apps.contains(where: { $0.url == app.url }) {
@@ -256,10 +256,10 @@ final class UninstallModel {
         let lines = ["• \(app.url.path)  \(app.size.map { Fmt.bytes($0) } ?? "…")"] + chosen.prefix(12).map { "• \($0.url.tildePath)  \(Fmt.bytes($0.size))" }
             + (chosen.count > 12 ? [L("…等 \(chosen.count) 项残留", "…\(chosen.count) leftovers in total")] : [])
         let running = !NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).isEmpty
-        let runNote = running ? L("\n\n\(app.name) 正在运行，会先让它退出（像 ⌘Q 一样，有未保存内容时它会先询问你）。", "\n\n\(app.name) is running and will be asked to quit first (like ⌘Q; it will ask about unsaved work).") : ""
+        let runNote = running ? L("\n\n\(app.name) 正在运行，会先退出（同 ⌘Q）。", "\n\n\(app.name) is running and will quit first (like ⌘Q).") : ""
         guard FileActions.confirm(L("卸载 \(app.name)？", "Uninstall \(app.name)?"),
-                                  L("会把下面这些移到废纸篓，共 \(Fmt.bytes(total))：\n", "These will be moved to the Trash, \(Fmt.bytes(total)) in total:\n") + lines.joined(separator: "\n") + runNote
-                                  + L("\n\n可以在废纸篓里恢复。", "\n\nYou can restore them from the Trash."),
+                                  L("移到废纸篓，共 \(Fmt.bytes(total))：\n", "Moves \(Fmt.bytes(total)) to the Trash:\n") + lines.joined(separator: "\n") + runNote
+                                  + L("\n\n可从废纸篓恢复。", "\n\nRecoverable from the Trash."),
                                   ok: L("卸载", "Uninstall")) else { return }
         if Demo.active {
             apps.removeAll { $0.url == app.url }
@@ -273,7 +273,7 @@ final class UninstallModel {
                 let quit = await Self.quit(app)
                 if !quit {
                     let force = FileActions.confirm(L("\(app.name) 还没有退出", "\(app.name) hasn't quit"),
-                                                    L("它可能在等你保存文件。可以切换过去处理后再试，或者强制退出（未保存的内容会丢失）。", "It may be waiting for you to save something. Switch to it and try again, or force quit (unsaved work will be lost)."),
+                                                    L("可能在等你保存。处理后重试，或强制退出（未保存的内容会丢失）。", "It may be waiting to save. Handle it and retry, or force quit (unsaved work is lost)."),
                                                     ok: L("强制退出", "Force Quit"))
                     if force {
                         NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).forEach { $0.forceTerminate() }
@@ -288,7 +288,7 @@ final class UninstallModel {
                 if canTrashApp {
                     do { try FileManager.default.trashItem(at: app.url, resultingItemURL: nil) } catch { appError = error }
                 } else {
-                    appError = NSError(domain: "Peekaboo", code: 1, userInfo: [NSLocalizedDescriptionKey: L("Peekaboo 只会移走「应用程序」文件夹或个人文件夹里的应用。", "Peekaboo only moves apps that are in an Applications folder or your home folder.")])
+                    appError = NSError(domain: "Peekaboo", code: 1, userInfo: [NSLocalizedDescriptionKey: L("只能移走「应用程序」或个人文件夹里的应用。", "Only apps in Applications or your home folder can be moved.")])
                 }
                 var done = Set<URL>()
                 var failures: [(URL, String)] = []
@@ -310,15 +310,15 @@ final class UninstallModel {
         if appError == nil {
             apps.removeAll { $0.url == app.url }
             selection = nil
-            lastResult = L("已卸载 \(app.name)：应用和 \(done.count) 项残留（\(Fmt.bytes((app.size ?? 0) + freed))）已移到废纸篓", "Uninstalled \(app.name): the app and \(done.count) leftovers (\(Fmt.bytes((app.size ?? 0) + freed))) moved to the Trash")
+            lastResult = L("已卸载 \(app.name) 及 \(done.count) 项残留（\(Fmt.bytes((app.size ?? 0) + freed))）", "Uninstalled \(app.name) and \(done.count) leftovers (\(Fmt.bytes((app.size ?? 0) + freed)))")
         } else {
-            lastResult = L("已清理 \(done.count) 项残留（\(Fmt.bytes(freed))），应用本身没能移走", "Removed \(done.count) leftovers (\(Fmt.bytes(freed))); the app itself couldn't be moved")
+            lastResult = L("已清理 \(done.count) 项残留（\(Fmt.bytes(freed))），应用未能移走", "Removed \(done.count) leftovers (\(Fmt.bytes(freed))); app couldn't be moved")
             let ns = appError! as NSError
             let permission = ns.code == NSFileWriteNoPermissionError || ns.code == CocoaError.fileWriteNoPermission.rawValue
                 || (ns.domain == NSPOSIXErrorDomain && (ns.code == Int(EACCES) || ns.code == Int(EPERM)))
                 || (ns.userInfo[NSUnderlyingErrorKey] as? NSError).map { $0.domain == NSPOSIXErrorDomain && ($0.code == Int(EACCES) || $0.code == Int(EPERM)) } == true
-            let how = L("这个应用需要管理员权限才能删除（通常是 App Store 应用或由安装器装的应用）。可以这样删除：\n\n• App Store 应用：打开「启动台」，按住应用图标直到它抖动，点左上角的 ⓧ。\n• 其他应用：在 Finder 里把它拖到废纸篓，按提示输入密码。\n\n它的残留文件已经按你的选择处理了。",
-                        "This app needs administrator rights to remove (usually an App Store app or one installed by an installer). To remove it:\n\n• App Store apps: open Launchpad, hold the app's icon until it jiggles, then click ⓧ.\n• Other apps: drag it to the Trash in Finder and enter your password when asked.\n\nIts leftover files were handled as you chose.")
+            let how = L("需要管理员权限才能删除。\n\n• App Store 应用：在启动台长按图标，点 ⓧ\n• 其他应用：在 Finder 拖到废纸篓并输入密码\n\n残留文件已处理。",
+                        "Administrator rights are needed.\n\n• App Store apps: in Launchpad, hold the icon and click ⓧ\n• Other apps: drag to the Trash in Finder and enter your password\n\nLeftovers were handled.")
             if FileActions.confirm(L("\(app.name) 没能移到废纸篓", "Couldn't move \(app.name) to the Trash"), permission ? how : ns.localizedDescription + "\n\n" + how,
                                    ok: L("在 Finder 中显示", "Show in Finder"), destructive: false) {
                 FileActions.reveal(app.url)

@@ -90,7 +90,7 @@ private struct OCRResultView: View {
             case .empty, .failed:
                 EmptyHint(symbol: "text.viewfinder",
                           title: job.state == .empty ? L("没有找到文字", "No text found") : L("识别失败", "Recognition failed"),
-                          detail: L("试试框选更大、更清晰的文字区域。支持简体中文、繁体中文和英文。", "Try selecting a larger, clearer area of text. Simplified Chinese, Traditional Chinese and English are supported."))
+                          detail: L("试试框选更大、更清晰的区域", "Try a larger, clearer area"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .done:
                 TextEditor(text: $j.text)
@@ -105,7 +105,7 @@ private struct OCRResultView: View {
                 if job.state == .done {
                     Image(systemName: job.copied ? "checkmark.circle.fill" : "info.circle")
                         .foregroundStyle(job.copied ? Palette.disk : Color.secondary)
-                    Text(job.copied ? L("已复制到剪贴板", "Copied to the clipboard") : L("改过的文字点「复制」再拷贝一次", "Edited? Click Copy to copy it again"))
+                    Text(job.copied ? L("已复制", "Copied") : L("修改后点「复制」", "Edited? Click Copy"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()

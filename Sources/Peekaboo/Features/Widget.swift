@@ -284,9 +284,9 @@ struct WidgetSettingsCard: View {
     var body: some View {
         @Bindable var p = WidgetPrefs.shared
         Card(L("桌面小组件", "Desktop widget"), symbol: "rectangle.on.rectangle") {
-            Toggle(L("在桌面显示一个悬浮小窗", "Show a small floating window on the desktop"), isOn: $p.enabled)
-            Text(L("显示动画图标和实时数据，可以拖到任意位置；右键可以打开 Peekaboo 或隐藏。默认待在桌面图标上方、其他窗口下方。",
-                   "Shows the animated icon and live numbers. Drag it anywhere; right-click to open Peekaboo or hide it. By default it sits above desktop icons and below other windows."))
+            Toggle(L("在桌面显示悬浮小窗", "Show a floating desktop widget"), isOn: $p.enabled)
+            Text(L("可拖动，右键更多选项",
+                   "Drag to move; right-click for options"))
                 .font(.caption).foregroundStyle(.secondary)
             if p.enabled {
                 Picker(L("大小", "Size"), selection: $p.size) {
@@ -307,7 +307,7 @@ struct WidgetSettingsCard: View {
                     Slider(value: $p.opacity, in: 0.3...1).frame(maxWidth: 220)
                     Text(Fmt.pct(p.opacity)).monospacedDigit().foregroundStyle(.secondary)
                 }
-                Toggle(L("总在最前（盖在其他窗口上面）", "Always on top (above other windows)"), isOn: $p.onTop)
+                Toggle(L("总在最前", "Always on top"), isOn: $p.onTop)
             }
         }
     }

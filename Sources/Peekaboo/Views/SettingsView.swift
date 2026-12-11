@@ -50,7 +50,7 @@ struct SettingsView: View {
                     }
                     Divider()
                     Text(L("动画图标", "Animated icon")).font(.subheadline.weight(.semibold))
-                    Text(L("CPU 越忙，动画越快。动画本身大约占 1–2% CPU，选「不显示」最省电。", "The busier the CPU, the faster the animation. The animation itself uses about 1–2% CPU; choose “None” to save the most power.")).font(.caption).foregroundStyle(.secondary)
+                    Text(L("CPU 越忙越快，选「不显示」最省电", "Faster when CPU is busy; “None” saves power")).font(.caption).foregroundStyle(.secondary)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
                         ForEach(MenuIcon.allCases) { icon in
                             Button { s.menuIcon = icon; StatusItemController.shared.refresh() } label: {
@@ -73,7 +73,7 @@ struct SettingsView: View {
                     }
                     .onAppear { IconAnimator.shared.viewer(true) }
                     .onDisappear { IconAnimator.shared.viewer(false) }
-                    Toggle(L("图标按 CPU 负载变色（绿 / 橙 / 红）", "Tint icon by CPU load (green / orange / red)"), isOn: $s.iconTint)
+                    Toggle(L("图标按 CPU 负载变色", "Tint icon by CPU load"), isOn: $s.iconTint)
                         .onChange(of: s.iconTint) { _, _ in StatusItemController.shared.refresh() }
 
                     Divider()
@@ -109,9 +109,8 @@ struct SettingsView: View {
                         }
                         .labelsHidden().frame(width: 100)
                         .onChange(of: s.sampleInterval) { _, _ in app.monitor.reschedule() }
-                        Text(L("间隔越长越省电", "Longer intervals save more power")).font(.caption).foregroundStyle(.secondary)
                     }
-                    Toggle(L("显示 CPU 温度（估算值，读取的是芯片自带的传感器）", "Show CPU temperature (estimated from the chip's built-in sensors)"), isOn: $s.showTemperature)
+                    Toggle(L("显示 CPU 温度（估算）", "Show CPU temperature (estimated)"), isOn: $s.showTemperature)
                 }
 
                 Card(L("通用", "General"), symbol: "gearshape") {
@@ -121,15 +120,15 @@ struct SettingsView: View {
                             let actual = AppSettings.shared.launchAtLogin
                             if actual != v {
                                 loginError = AppSettings.shared.launchAtLoginNeedsApproval
-                                    ? L("需要在 系统设置 › 通用 › 登录项 里允许 Peekaboo。", "Allow Peekaboo in System Settings › General › Login Items.")
-                                    : L("设置失败。请把 Peekaboo.app 放到「应用程序」文件夹后再试。", "Couldn't change the setting. Move Peekaboo.app to the Applications folder and try again.")
+                                    ? L("需在 系统设置 › 通用 › 登录项 中允许", "Allow in System Settings › General › Login Items")
+                                    : L("设置失败，请先移到「应用程序」文件夹", "Failed. Move Peekaboo to Applications first")
                             } else { loginError = nil }
                         }
                     if let e = loginError { Text(e).font(.caption).foregroundStyle(Palette.warn) }
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L("完全磁盘访问权限", "Full Disk Access"))
-                            Text(L("可选。打开后能统计邮件、信息、废纸篓等受保护的目录。", "Optional. Lets Peekaboo measure protected folders such as Mail, Messages and the Trash.")).font(.caption).foregroundStyle(.secondary)
+                            Text(L("可选，用于统计邮件、废纸篓等目录", "Optional; for Mail, Trash and other protected folders")).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Button(L("打开系统设置", "Open System Settings")) { FileActions.openFullDiskAccessSettings() }
@@ -142,7 +141,7 @@ struct SettingsView: View {
                         Stepper("\(s.alertDiskGB) GB", value: $s.alertDiskGB, in: 5...200, step: 5).disabled(!s.alertDisk)
                         Text(L("时提醒", ""))
                     }
-                    Toggle(L("磁盘一天内少了 5 GB 以上时提醒", "Alert when the disk loses more than 5 GB in a day"),
+                    Toggle(L("磁盘一天内减少超过 5 GB 时提醒", "Alert when disk loses 5 GB+ in a day"),
                            isOn: Binding(get: { DiskGrowth.shared.alertEnabled }, set: { DiskGrowth.shared.alertEnabled = $0 }))
                     Toggle(L("内存压力持续紧张时提醒", "Alert when memory pressure stays critical"), isOn: $s.alertMemory)
                     HStack {
@@ -151,28 +150,27 @@ struct SettingsView: View {
                         Text(L("时提醒", ""))
                     }
                     HStack {
-                        Toggle(L("每周检查一次，可清理空间超过", "Check weekly and notify when cleanable space exceeds"), isOn: $s.cleanupTips)
+                        Toggle(L("每周检查，可清理空间超过", "Weekly: notify when cleanable space exceeds"), isOn: $s.cleanupTips)
                         Stepper("\(s.cleanupTipGB) GB", value: $s.cleanupTipGB, in: 1...100).disabled(!s.cleanupTips)
                         Text(L("时提示", ""))
                     }
-                    Text(L("同一种提醒有冷却时间，不会反复打扰。", "Each alert has a cooldown, so you won't be bothered repeatedly.")).font(.caption).foregroundStyle(.secondary)
                 }
 
                 Card(L("清理规则", "Cleanup rules"), symbol: "sparkles") {
-                    Stepper(L("下载文件夹里超过 \(s.downloadsOldDays) 天没动的文件算「旧文件」", "Files in Downloads untouched for over \(s.downloadsOldDays) days count as “old”"), value: $s.downloadsOldDays, in: 7...720, step: 15)
-                    Stepper(L("超过 \(s.largeFileMB) MB 的文件算「大文件」", "Files over \(s.largeFileMB) MB count as “large”"), value: $s.largeFileMB, in: 50...10_000, step: 50)
-                    Stepper(L("超过 \(s.staleProjectDays) 天没改动的项目，默认勾选它的依赖和构建产物", "Preselect dependencies and build output of projects unchanged for over \(s.staleProjectDays) days"), value: $s.staleProjectDays, in: 7...365, step: 7)
+                    Stepper(L("下载中超过 \(s.downloadsOldDays) 天未动算「旧文件」", "Downloads untouched \(s.downloadsOldDays)+ days are “old”"), value: $s.downloadsOldDays, in: 7...720, step: 15)
+                    Stepper(L("超过 \(s.largeFileMB) MB 算「大文件」", "Files over \(s.largeFileMB) MB are “large”"), value: $s.largeFileMB, in: 50...10_000, step: 50)
+                    Stepper(L("超过 \(s.staleProjectDays) 天未改的项目默认勾选", "Preselect projects untouched \(s.staleProjectDays)+ days"), value: $s.staleProjectDays, in: 7...365, step: 7)
                 }
 
-                pathList(title: L("项目目录", "Project folders"), symbol: "folder", note: L("在这些目录里自动找开发项目（最多往下找 4 层）。", "Development projects are found automatically in these folders (up to 4 levels deep)."), paths: $s.projectRoots)
-                pathList(title: L("白名单", "Whitelist"), symbol: "lock.shield", note: L("这些位置永远不会被清理。也可以在任意列表里右键「加入白名单」。", "These locations are never cleaned. You can also right-click any list item and choose “Add to whitelist”."), paths: $s.whitelist)
+                pathList(title: L("项目目录", "Project folders"), symbol: "folder", note: L("在此查找开发项目，深 4 层", "Searched for projects, 4 levels deep"), paths: $s.projectRoots)
+                pathList(title: L("白名单", "Whitelist"), symbol: "lock.shield", note: L("这些位置永不清理", "Never cleaned"), paths: $s.whitelist)
 
                 UpdateCard()
 
                 Card(L("权限", "Permissions"), symbol: "lock.shield") {
                     HStack {
-                        Text(L("截图、打字统计和自动粘贴需要系统权限。在这里一次看清每项的状态并去授权。",
-                               "Screenshots, typing stats and auto-paste need system permissions. See and grant them in one place."))
+                        Text(L("截图、打字统计、自动粘贴",
+                               "Screenshots, typing stats, auto-paste"))
                             .font(.callout).foregroundStyle(.secondary)
                         Spacer()
                         Button(L("打开权限设置", "Open permissions")) { OnboardingWindow.show() }
@@ -183,7 +181,7 @@ struct SettingsView: View {
                 WidgetSettingsCard()
 
                 Card(L("关于", "About"), symbol: "info.circle") {
-                    Text(L("Peekaboo 只在本机读取系统信息，不上传任何数据；唯一的联网是检查更新（可关闭）。清理默认移到废纸篓，并且永远不碰系统目录和用户目录之外的文件。", "Peekaboo reads system information locally and never uploads any data; the only network access is the optional update check. Cleanup moves items to the Trash by default and never touches system folders or files outside your home folder."))
+                    Text(L("数据只在本机，除检查更新外不联网", "Data stays local; no network except update checks"))
                         .font(.callout).foregroundStyle(.secondary)
                     Text(L("数据保存在 \(Paths.support.tildePath)", "Data is stored in \(Paths.support.tildePath)")).font(.caption).foregroundStyle(.tertiary).textSelection(.enabled)
                 }
@@ -232,58 +230,61 @@ private struct UpdateCard: View {
 
     var body: some View {
         Card(L("更新", "Updates"), symbol: "arrow.down.circle") {
-            HStack {
-                Text(L("当前版本 \(u.current)", "Version \(u.current)"))
-                Spacer()
-                Toggle(L("自动检查更新", "Check automatically"), isOn: Binding(get: { u.autoCheck }, set: { u.autoCheck = $0 }))
-                    .toggleStyle(.switch).controlSize(.small)
-            }
-            HStack(alignment: .top) {
+            HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L("自动安装更新", "Install updates automatically"))
-                    Text(L("在后台下载好，等你离开电脑一会儿或退出 Peekaboo 时自动换成新版本。关掉时，有新版本会发通知，点一下就能安装。",
-                           "Downloads in the background and switches to the new version when you're away for a while or quit Peekaboo. When off, you get a notification and install with one click."))
-                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text("Peekaboo \(u.current)").font(.body.weight(.medium))
+                    Text(status).font(.caption).foregroundStyle(statusColor)
                 }
                 Spacer()
-                Toggle("", isOn: Binding(get: { u.autoInstall }, set: { u.autoInstall = $0 }))
-                    .labelsHidden().toggleStyle(.switch).controlSize(.small)
-                    .disabled(!u.autoCheck)
+                action
             }
-            switch u.state {
-            case .idle, .upToDate, .failed:
-                HStack {
-                    Button(L("检查更新", "Check for updates")) { Task { await u.check() } }
-                    if case .upToDate = u.state { Label(L("已经是最新版本", "You're up to date"), systemImage: "checkmark.circle").foregroundStyle(Palette.disk) }
-                    if case .failed(let msg) = u.state { Text(msg).foregroundStyle(Palette.danger).font(.caption) }
-                    Spacer()
-                    if let d = u.lastCheck { Text(L("上次检查 \(Fmt.relative(d))", "Last checked \(Fmt.relative(d))")).font(.caption).foregroundStyle(.secondary) }
-                }
-            case .checking:
-                HStack { ProgressView().controlSize(.small); Text(L("正在检查…", "Checking…")) }
-            case .available(let v, let notes):
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(L("有新版本 \(v)", "Version \(v) is available"), systemImage: "sparkles").font(.headline).foregroundStyle(Palette.theme)
-                    if !notes.isEmpty { Text(notes).font(.caption).foregroundStyle(.secondary).lineLimit(8) }
-                    Button(L("下载并安装", "Download and install")) { u.install() }.buttonStyle(.borderedProminent)
-                    Text(L("会自动退出、替换并重新打开 Peekaboo，设置和权限都会保留。", "Peekaboo quits, replaces itself and reopens; settings and permissions are kept."))
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            case .ready(let v):
-                HStack {
-                    Label(L("已下载 \(v)，空闲时会自动安装", "\(v) is downloaded and installs when you're idle"), systemImage: "checkmark.seal")
-                        .foregroundStyle(Palette.theme)
-                    Spacer()
-                    Button(L("立即安装", "Install now")) { u.install() }.buttonStyle(.borderedProminent)
-                }
-            case .downloading(let p):
-                ProgressView(value: p) { Text(L("正在下载…", "Downloading…")) }
-            case .installing:
-                HStack { ProgressView().controlSize(.small); Text(L("正在安装，马上重新打开…", "Installing, reopening shortly…")) }
+            Toggle(L("自动检查", "Check automatically"), isOn: Binding(get: { u.autoCheck }, set: { u.autoCheck = $0 }))
+                .toggleStyle(.switch).controlSize(.small)
+            Toggle(L("静默安装", "Install quietly"), isOn: Binding(get: { u.autoInstall }, set: { u.autoInstall = $0 }))
+                .toggleStyle(.switch).controlSize(.small)
+                .disabled(!u.autoCheck)
+                .help(L("后台下载，离开电脑时自动换上", "Downloads in the background, installs while you're away"))
+        }
+    }
+
+    private var status: String {
+        switch u.state {
+        case .checking: return L("正在检查…", "Checking…")
+        case .available(let v): return L("\(v) 可更新", "\(v) available")
+        case .downloading(let p): return L("正在下载 \(Int(p * 100))%", "Downloading \(Int(p * 100))%")
+        case .verifying: return L("正在校验…", "Verifying…")
+        case .ready(let v): return L("\(v) 已就绪，离开时自动安装", "\(v) ready, installs while you're away")
+        case .installing: return L("正在安装…", "Installing…")
+        case .failed(let m): return m
+        case .upToDate, .idle:
+            if let v = u.updatedTo { return L("刚更新到 \(v)", "Just updated to \(v)") }
+            if let d = u.lastCheck { return L("已是最新 · \(Fmt.relative(d))检查", "Up to date · checked \(Fmt.relative(d))") }
+            return L("仅访问 GitHub 公开版本信息", "Only reads public release info from GitHub")
+        }
+    }
+
+    private var statusColor: Color {
+        switch u.state {
+        case .available, .ready: return Palette.theme
+        case .failed: return Palette.danger
+        default: return .secondary
+        }
+    }
+
+    @ViewBuilder private var action: some View {
+        switch u.state {
+        case .available, .ready, .downloading, .verifying:
+            Button(L("更新…", "Update…")) { UpdateWindow.show() }.buttonStyle(.borderedProminent)
+        case .failed where u.pendingVersion != nil:
+            Button(L("重试…", "Retry…")) { UpdateWindow.show(); u.retry() }
+        case .checking, .installing:
+            ProgressView().controlSize(.small)
+        default:
+            if u.updatedTo != nil, u.state == .idle {
+                Button(L("更新内容", "What's new")) { UpdateWindow.show() }
+            } else {
+                Button(L("检查更新", "Check now")) { Task { await u.check() } }
             }
-            Text(L("检查更新时只访问 GitHub 上的公开版本信息，不上传任何数据。关掉自动检查后 Peekaboo 完全不联网。",
-                   "Update checks only read public release info from GitHub and send no data. With automatic checks off, Peekaboo never goes online."))
-                .font(.caption).foregroundStyle(.tertiary)
         }
     }
 }

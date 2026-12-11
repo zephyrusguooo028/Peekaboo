@@ -210,7 +210,7 @@ struct NetworkView: View {
         let apps = s.apps
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                PageHeader(title: L("网络", "Network"), subtitle: L("每个应用的上传和下载，每 3 秒刷新", "Upload and download per app, refreshed every 3 seconds")) { EmptyView() }
+                PageHeader(title: L("网络", "Network"), subtitle: L("各应用的上传和下载", "Upload and download by app")) { EmptyView() }
 
                 HStack(alignment: .top, spacing: 14) {
                     Card(L("当前速率", "Current rate"), symbol: "arrow.up.arrow.down") {
@@ -237,18 +237,15 @@ struct NetworkView: View {
                 }) {
                     if s.failed {
                         EmptyHint(symbol: "exclamationmark.triangle", title: L("读不到每个应用的流量", "Per-app traffic unavailable"),
-                                  detail: L("系统自带的 nettop 没有返回数据。整体速率仍然准确。", "The built-in nettop tool returned nothing. The overall rates above are still accurate."))
+                                  detail: L("nettop 无数据，整体速率仍准确", "nettop returned nothing; totals still accurate"))
                     } else if apps.isEmpty {
                         EmptyHint(symbol: "hourglass", title: L("正在统计", "Measuring"),
-                                  detail: L("几秒后就会出现有网络活动的应用。", "Apps with network activity will appear in a few seconds."))
+                                  detail: "")
                     } else {
                         appTable(Array(apps.prefix(25)))
                     }
                 }
 
-                Text(L("数据来自系统自带的 nettop，按进程统计后归到所属应用。速率是两次采样之间的平均值；离开本页就停止采样。",
-                       "Data comes from the built-in nettop tool, counted per process and grouped by app. Rates are averaged between samples; sampling stops when you leave this page."))
-                    .font(.caption).foregroundStyle(.secondary)
             }
             .padding(24)
         }

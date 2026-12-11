@@ -128,7 +128,7 @@ private struct PickerView: View {
             if results.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "list.clipboard").font(.system(size: 30)).foregroundStyle(.tertiary)
-                    Text(ClipboardStore.shared.items.isEmpty ? L("还没有记录，复制点东西试试", "Nothing yet. Copy something to get started.") : L("没有匹配的条目", "No matching items"))
+                    Text(ClipboardStore.shared.items.isEmpty ? L("还没有记录", "Nothing yet") : L("没有匹配的条目", "No matching items"))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

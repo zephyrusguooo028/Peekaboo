@@ -15,7 +15,7 @@ struct WindowSnapView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 PageHeader(title: L("分屏", "Window layout"),
-                           subtitle: L("按快捷键，或把窗口拖到屏幕边缘，一下摆好位置", "Use a shortcut, or drag a window to a screen edge, to put it in place")) {
+                           subtitle: L("快捷键或拖到屏幕边缘", "Shortcuts or drag to a screen edge")) {
                     Button { s.resetHotkeys() } label: { Label(L("恢复默认快捷键", "Restore default shortcuts"), systemImage: "arrow.counterclockwise") }
                         .controlSize(.large)
                 }
@@ -25,8 +25,8 @@ struct WindowSnapView: View {
                         Image(systemName: "accessibility").font(.system(size: 20)).foregroundStyle(Palette.warn)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L("需要「辅助功能」权限", "Accessibility permission needed")).font(.headline)
-                            Text(L("macOS 要求开启它，Peekaboo 才能移动和缩放其他应用的窗口。开启后立即生效，不用重启。",
-                                   "macOS requires it before Peekaboo can move and resize other apps' windows. It works right away, no restart."))
+                            Text(L("用于移动和缩放窗口，无需重启",
+                                   "To move and resize windows; no restart needed"))
                                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer()
@@ -40,8 +40,8 @@ struct WindowSnapView: View {
                     HStack(alignment: .center) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L("快捷键", "Keyboard shortcuts"))
-                            Text(L("默认是 ⌃⌥ 加方向键或字母，和 Magnet 一样。点下面的快捷键可以改，按 ⌫ 清除。",
-                                   "⌃⌥ plus an arrow or letter by default, the same as Magnet. Click a shortcut below to change it, ⌫ to clear."))
+                            Text(L("默认 ⌃⌥ + 方向键或字母，⌫ 清除",
+                                   "⌃⌥ + arrow or letter; ⌫ to clear"))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 16)
@@ -51,8 +51,8 @@ struct WindowSnapView: View {
                     HStack(alignment: .center) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L("拖到屏幕边缘自动分屏", "Snap when dragged to a screen edge"))
-                            Text(L("左右边缘 → 半屏，四个角 → 四分之一，顶部 → 铺满，底部 → 三分之一。拖走已分屏的窗口会恢复原来的大小。",
-                                   "Left/right edge → half, corners → quarter, top → maximize, bottom → thirds. Dragging a snapped window away restores its size."))
+                            Text(L("边缘半屏 · 角落 1/4 · 顶部铺满 · 底部 1/3",
+                                   "Edge half · corner quarter · top max · bottom thirds"))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 16)
@@ -60,16 +60,10 @@ struct WindowSnapView: View {
                     }
                     Divider()
                     HStack(alignment: .center) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L("在菜单栏弹窗里显示布局按钮", "Show layout buttons in the menu bar popover"))
-                            Text(L("点菜单栏图标，再点一个布局，就像 Magnet 的菜单一样。", "Click the menu bar icon, then a layout, like Magnet's menu."))
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
+                        Text(L("在菜单栏弹窗显示布局按钮", "Show layouts in the menu bar popover"))
                         Spacer(minLength: 16)
                         Toggle("", isOn: Binding(get: { s.showInPopover }, set: { s.showInPopover = $0 })).labelsHidden()
                     }
-                    Text(L("点下面任意一个布局，会把你刚才在用的窗口摆过去。", "Click any layout below to apply it to the window you were just using."))
-                        .font(.caption).foregroundStyle(.secondary)
                 }
                 .toggleStyle(.switch)
 
@@ -97,7 +91,7 @@ struct WindowSnapView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(L("应用到刚才的窗口", "Apply to the window you were just using"))
+            .help(L("应用到刚才的窗口", "Apply to the last window"))
             HotkeyRecorder(spec: Binding(get: { s.hotkey(a) }, set: { s.setHotkey(a, $0) }))
                 .scaleEffect(0.9)
             if s.failed.contains(a) {

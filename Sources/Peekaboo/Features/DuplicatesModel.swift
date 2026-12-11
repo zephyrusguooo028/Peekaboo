@@ -171,15 +171,15 @@ final class DuplicatesModel {
         let list = selectedFiles.filter { !blocked.contains($0.url) && deletable($0.url) }
         let skipped = selected.count - list.count
         guard !list.isEmpty else {
-            _ = FileActions.confirm(L("没有可以移走的文件", "Nothing to move"), L("每组至少要保留一个文件，白名单和受保护位置里的文件也不会被移走。", "Every group keeps at least one file, and whitelisted or protected files are never moved."), ok: L("好", "OK"), destructive: false)
+            _ = FileActions.confirm(L("没有可以移走的文件", "Nothing to move"), L("每组至少保留一个，白名单和受保护文件不会移走。", "Each group keeps one; whitelisted or protected files stay."), ok: L("好", "OK"), destructive: false)
             return
         }
         let size = list.reduce(Int64(0)) { $0 + $1.size }
         let preview = list.prefix(12).map { "• \($0.url.tildePath)  \(Fmt.bytes($0.size))" }.joined(separator: "\n")
             + (list.count > 12 ? L("\n…等 \(list.count) 个文件", "\n…\(list.count) files in total") : "")
-        let skipNote = skipped > 0 ? L("\n\n另有 \(skipped) 个已选文件会被跳过（白名单、受保护位置或该组没有可保留的文件）。", "\n\n\(skipped) other selected files will be skipped (whitelisted, protected, or no file would remain in their group).") : ""
+        let skipNote = skipped > 0 ? L("\n\n跳过 \(skipped) 个（白名单、受保护或需保留）。", "\n\n\(skipped) skipped (whitelisted, protected or kept).") : ""
         guard FileActions.confirm(L("把 \(list.count) 个文件（\(Fmt.bytes(size))）移到废纸篓？", "Move \(list.count) files (\(Fmt.bytes(size))) to the Trash?"),
-                                  preview + skipNote + L("\n\n每组都会保留至少一个文件。可以在废纸篓里恢复。", "\n\nAt least one file in every group is kept. You can restore them from the Trash."),
+                                  preview + skipNote + L("\n\n每组至少保留一个，可从废纸篓恢复。", "\n\nOne per group is kept. Recoverable from the Trash."),
                                   ok: L("移到废纸篓", "Move to Trash")) else { return }
         if Demo.active {
             finishTrash(done: Set(list.map(\.url)), failures: [])
@@ -211,7 +211,7 @@ final class DuplicatesModel {
         }
         exact = prune(exact)
         similar = prune(similar)
-        lastResult = L("已把 \(done.count) 个文件（\(Fmt.bytes(freed))）移到废纸篓，清倒废纸篓后才会真正释放空间", "Moved \(done.count) files (\(Fmt.bytes(freed))) to the Trash. Empty it to actually free the space")
+        lastResult = L("已移 \(done.count) 个文件（\(Fmt.bytes(freed))）到废纸篓，清空后释放", "Moved \(done.count) files (\(Fmt.bytes(freed))) to Trash; empty it to free space")
         if !failures.isEmpty {
             let lines = failures.prefix(8).map { L("\($0.0.tildePath)：\($0.1)", "\($0.0.tildePath): \($0.1)") }
             _ = FileActions.confirm(L("有 \(failures.count) 个文件没能移走", "\(failures.count) files couldn't be moved"), lines.joined(separator: "\n"), ok: L("好", "OK"), destructive: false)

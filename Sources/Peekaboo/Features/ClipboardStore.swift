@@ -303,7 +303,7 @@ final class ClipboardStore {
         let n = items.filter { !$0.pinned }.count
         guard n > 0 else { return }
         if FileActions.confirm(L("清空剪贴板历史？", "Clear clipboard history?"),
-                               L("将删除 \(n) 条记录，已固定的条目会保留。此操作无法撤销。", "\(n) items will be deleted. Pinned items are kept. This can't be undone."),
+                               L("删除 \(n) 条，保留已固定的。不可撤销。", "Deletes \(n) items; pinned are kept. No undo."),
                                ok: L("清空", "Clear")) {
             clearUnpinned()
         }

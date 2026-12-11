@@ -186,7 +186,7 @@ struct OverviewView: View {
     private func historyChart(_ m: SystemMonitor) -> some View {
         let pts = m.history
         if pts.count < 2 {
-            EmptyHint(symbol: "clock", title: L("正在记录", "Recording"), detail: L("Peekaboo 每分钟记一个点，保留 24 小时。运行一会儿就能看到曲线。", "Peekaboo records one point per minute and keeps 24 hours. Leave it running for a while to see the chart."))
+            EmptyHint(symbol: "clock", title: L("正在记录", "Recording"), detail: L("每分钟记一次，稍后显示曲线", "One point a minute; check back soon"))
         } else {
             Chart {
                 ForEach(pts) { p in
@@ -239,7 +239,7 @@ struct OverviewView: View {
                 Segment(label: L("缓存文件", "Cached files"), value: Double(mem.cached), color: Palette.netIn.opacity(0.6)),
                 Segment(label: L("空闲", "Free"), value: Double(free), color: Color.primary.opacity(0.12)),
             ], total: Double(mem.total), height: 16)
-            Text(L("“缓存文件”是系统为加快速度留着的文件缓存，需要时会自动让出，不算真正占用。", "“Cached files” is file cache the system keeps to speed things up. It's released automatically when needed and isn't really in use."))
+            Text(L("缓存文件需要时会自动释放", "Cached files are freed on demand"))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

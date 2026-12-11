@@ -95,7 +95,7 @@ final class DiskGrowth {
         guard Date().timeIntervalSince(last) > 86_400 else { return }
         UserDefaults.standard.set(Date(), forKey: "alert.diskDrop.last")
         AlertManager.shared.notify(id: "diskdrop", title: L("磁盘一天少了 \(Fmt.bytes(-change))", "Disk lost \(Fmt.bytes(-change)) in a day"),
-                                   body: L("打开「空间变化」看看是什么在长。", "Open Disk growth to see what grew."), tab: .growth)
+                                   body: L("查看「空间变化」", "See Disk growth"), tab: .growth)
     }
 
     // MARK: Snapshots

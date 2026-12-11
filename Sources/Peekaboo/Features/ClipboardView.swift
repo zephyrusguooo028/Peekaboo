@@ -20,7 +20,7 @@ struct ClipboardView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 PageHeader(title: L("剪贴板", "Clipboard"),
-                           subtitle: L("复制过的文字、图片、链接和文件都在这里，按 \(store.hotkey?.title ?? "—") 随时调出", "Everything you've copied: text, images, links and files. Press \(store.hotkey?.title ?? "—") to bring it up anywhere")) {
+                           subtitle: L("按 \(store.hotkey?.title ?? "—") 随时调出", "Press \(store.hotkey?.title ?? "—") anywhere")) {
                     HStack {
                         Button { ClipboardPicker.shared.show() } label: { Label(L("快速面板", "Quick picker"), systemImage: "rectangle.and.text.magnifyingglass") }
                             .disabled(!store.enabled)
@@ -33,7 +33,7 @@ struct ClipboardView: View {
                 if !store.enabled {
                     Card(L("剪贴板历史", "Clipboard history"), symbol: "list.clipboard") {
                         EmptyHint(symbol: "list.clipboard", title: L("剪贴板历史已关闭", "Clipboard history is off"),
-                                  detail: L("打开后，Peekaboo 会在本机记住你复制过的内容。", "When it's on, Peekaboo remembers what you copy, on this Mac only."))
+                                  detail: "")
                         HStack { Spacer(); Button(L("开启剪贴板历史", "Turn on clipboard history")) { store.enabled = true }.buttonStyle(.borderedProminent); Spacer() }
                     }
                 } else {
@@ -61,7 +61,7 @@ struct ClipboardView: View {
                         if shown.isEmpty {
                             EmptyHint(symbol: "doc.on.clipboard",
                                       title: store.items.isEmpty ? L("还没有记录", "Nothing yet") : L("没有匹配的条目", "No matching items"),
-                                      detail: store.items.isEmpty ? L("复制一段文字、一张图片或一个文件，它就会出现在这里。", "Copy some text, an image or a file and it shows up here.") : L("换个关键词或筛选条件试试。", "Try another search or filter."))
+                                      detail: store.items.isEmpty ? L("复制任意内容即可", "Copy anything to start") : L("换个关键词试试", "Try another search"))
                         } else {
                             LazyVStack(spacing: 0) {
                                 ForEach(shown) { item in
@@ -74,8 +74,8 @@ struct ClipboardView: View {
                 }
 
                 Card(L("隐私", "Privacy"), symbol: "lock.shield") {
-                    Text(L("剪贴板历史只保存在本机（\(store.folder.tildePath)），从不联网或上传。密码管理器标记为「隐藏」或「临时」的内容（如 1Password、钥匙串里复制的密码）会自动跳过。",
-                           "Clipboard history is stored only on this Mac (\(store.folder.tildePath)) and is never uploaded. Content that password managers mark as concealed or transient (such as passwords copied from 1Password or Keychain) is skipped automatically."))
+                    Text(L("仅存本机，自动跳过密码管理器内容",
+                           "Local only; password-manager content is skipped"))
                         .font(.callout).foregroundStyle(.secondary)
                 }
             }
@@ -123,7 +123,7 @@ struct ClipboardView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { if copied == item.id { copied = nil } }
                     }
                 }
-                iconButton(item.pinned ? "pin.fill" : "pin", item.pinned ? L("取消固定", "Unpin") : L("固定（不会被自动清除）", "Pin (never removed automatically)"), tint: item.pinned ? Palette.theme : nil) {
+                iconButton(item.pinned ? "pin.fill" : "pin", item.pinned ? L("取消固定", "Unpin") : L("固定", "Pin"), tint: item.pinned ? Palette.theme : nil) {
                     store.togglePin(item)
                 }
                 iconButton("trash", L("删除", "Delete"), tint: nil) { store.delete(item) }
@@ -169,7 +169,7 @@ struct ClipboardSettingsCard: View {
             }
             .disabled(!store.enabled)
             if !store.hotkeyOK {
-                Text(L("这个快捷键已被占用，换一个试试。", "This shortcut is already in use. Try another one.")).font(.caption).foregroundStyle(Palette.danger)
+                Text(L("快捷键已被占用", "Shortcut already in use")).font(.caption).foregroundStyle(Palette.danger)
             }
             HStack {
                 Text(L("最多保留", "Keep up to"))
@@ -177,16 +177,16 @@ struct ClipboardSettingsCard: View {
                     ForEach([50, 100, 200, 500, 1000], id: \.self) { Text(L("\($0) 条", "\($0) items")).tag($0) }
                 }
                 .labelsHidden().frame(width: 110)
-                Text(L("已固定的条目不会被自动清除", "Pinned items are never removed automatically")).font(.caption).foregroundStyle(.secondary)
+                Text(L("已固定的始终保留", "Pinned items always kept")).font(.caption).foregroundStyle(.secondary)
             }
-            Toggle(L("选中后自动粘贴到当前应用", "Paste into the current app after choosing"), isOn: Binding(get: { store.autoPaste }, set: {
+            Toggle(L("选中后自动粘贴", "Auto-paste after choosing"), isOn: Binding(get: { store.autoPaste }, set: {
                 store.autoPaste = $0
                 if $0 && !AXIsProcessTrusted() { store.requestAccessibility() }
             }))
             if store.autoPaste && !trusted {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(L("自动粘贴需要模拟按下 ⌘V，macOS 要求为此在 系统设置 › 隐私与安全性 › 辅助功能 里允许 Peekaboo。没有授权时只会复制，需要你自己按 ⌘V。",
-                           "Auto-paste works by pressing ⌘V for you, so macOS requires allowing Peekaboo in System Settings › Privacy & Security › Accessibility. Without it, items are only copied and you press ⌘V yourself."))
+                    Text(L("需要「辅助功能」权限，否则只复制",
+                           "Needs Accessibility access; otherwise copy only"))
                         .font(.caption).foregroundStyle(.secondary)
                     HStack {
                         Button(L("去授权", "Grant access")) {
@@ -204,7 +204,7 @@ struct ClipboardSettingsCard: View {
                 }
             }
             HStack {
-                Text(L("当前 \(store.items.count) 条记录，只保存在本机。密码管理器的内容会自动跳过。", "\(store.items.count) items, stored on this Mac only. Password-manager content is skipped."))
+                Text(L("当前 \(store.items.count) 条", "\(store.items.count) items"))
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button(L("清空历史…", "Clear history…")) { store.confirmClear() }
